@@ -319,19 +319,6 @@ src/main/java/com/example/eventregistration/
 }
 ```
 
-## 🚧 **Future Enhancements**
-
-- [x] **Authentication**: JWT-based user authentication ✅
-- [x] **Authorization**: Role-based access control ✅
-- [x] **Unit Tests**: Comprehensive test coverage with JUnit/Mockito ✅
-- [ ] **Email Notifications**: Event reminders and confirmations
-- [ ] **Payment Integration**: Online payment processing
-- [ ] **Frontend**: React/Angular web interface
-- [ ] **PostgreSQL Migration**: Switch from H2 to PostgreSQL
-- [ ] **Docker**: Containerization support
-- [ ] **API Rate Limiting**: Request throttling
-- [ ] **Audit Logging**: Track user actions and changes
-
 ## 🤝 **Contributing**
 
 1. Fork the repository
@@ -347,8 +334,8 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ## 👨‍💻 **Author**
 
 **Your Name**
-- GitHub: [@yourusername](https://github.com/yourusername)
-- Email: your.email@example.com
+- GitHub: [@vj00000](https://github.com/vj00000)
+- Email: vijay44malviya55@gmail.com
 
 ---
 
