@@ -524,17 +524,6 @@ All API responses follow a consistent format:
 | 404 | Not Found (resource doesn't exist) |
 | 500 | Internal Server Error |
 
-## Rate Limiting
-
-Currently, no rate limiting is implemented. In production, consider implementing rate limiting based on your requirements.
-
-## Versioning
-
-The current API version is v1. Future versions will be indicated in the URL path (e.g., `/api/v2/events`).
-
-## SDK and Client Libraries
-
-Currently, no official SDKs are available. You can use any HTTP client library in your preferred programming language to interact with the API.
 
 ## Postman Collection
 
