@@ -333,7 +333,6 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## 👨‍💻 **Author**
 
-**Your Name**
 - GitHub: [@vj00000](https://github.com/vj00000)
 - Email: vijay44malviya55@gmail.com
 
