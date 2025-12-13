@@ -84,7 +84,6 @@ jobs:
         mvn spring-boot:run -Dspring-boot.run.arguments="--server.port=8082 --spring.datasource.url=jdbc:h2:mem:registrationdb;DB_CLOSE_DELAY=-1 --spring.datasource.driver-class-name=org.h2.Driver --spring.datasource.username=sa --spring.datasource.password=" &
         echo $! > /tmp/registration-service.pid
     
-    
     - name: Wait for services to be ready
       run: |
         timeout 60 bash -c 'until curl -f http://localhost:8080/api/auth/check-username?username=test; do sleep 2; done'
