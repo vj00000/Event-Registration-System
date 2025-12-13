@@ -67,21 +67,21 @@ jobs:
     - name: Start User Service
       run: |
         cd user-service
-        mvn spring-boot:run &
+        mvn spring-boot:run -Dspring-boot.run.arguments="--spring.datasource.url=jdbc:h2:mem:userdb;DB_CLOSE_DELAY=-1 --spring.datasource.driver-class-name=org.h2.Driver --spring.datasource.username=sa --spring.datasource.password=" &
         echo $! > /tmp/user-service.pid
-    
+        sleep 30
     
     - name: Start Event Service
       run: |
         cd event-service
-        mvn spring-boot:run -Dspring-boot.run.arguments="--server.port=8081" &
+        mvn spring-boot:run -Dspring-boot.run.arguments="--server.port=8081 --spring.datasource.url=jdbc:h2:mem:eventdb;DB_CLOSE_DELAY=-1 --spring.datasource.driver-class-name=org.h2.Driver --spring.datasource.username=sa --spring.datasource.password=" &
         echo $! > /tmp/event-service.pid
-    
+        sleep 20
     
     - name: Start Registration Service
       run: |
         cd registration-service
-        mvn spring-boot:run -Dspring-boot.run.arguments="--server.port=8082" &
+        mvn spring-boot:run -Dspring-boot.run.arguments="--server.port=8082 --spring.datasource.url=jdbc:h2:mem:registrationdb;DB_CLOSE_DELAY=-1 --spring.datasource.driver-class-name=org.h2.Driver --spring.datasource.username=sa --spring.datasource.password=" &
         echo $! > /tmp/registration-service.pid
     
     
