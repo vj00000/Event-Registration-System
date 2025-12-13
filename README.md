@@ -1,6 +1,9 @@
 # Event Registration System
 
+![CI Status](https://github.com/vj00000/Event-Registration-System/actions/workflows/ci.yml/badge.svg)
+
 A **Spring Boot microservices** architecture for managing events and registrations with JWT authentication and role-based authorization.
+
 
 ## 🏗️ Architecture
 
