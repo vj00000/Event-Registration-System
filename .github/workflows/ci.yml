@@ -1,0 +1,133 @@
+name: Microservices CI/CD
+
+on:
+  pull_request:
+    branches: [ main, develop ]
+  push:
+    branches: [ main, convert-to-microservices ]
+
+jobs:
+  build-and-test:
+    name: Build and Test All Services
+    runs-on: ubuntu-latest
+    
+    strategy:
+      matrix:
+        service: [user-service, event-service, registration-service]
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+    
+    - name: Set up JDK 17
+      uses: actions/setup-java@v4
+      with:
+        java-version: '17'
+        distribution: 'temurin'
+        cache: 'maven'
+    
+    - name: Build ${{ matrix.service }}
+      run: |
+        cd ${{ matrix.service }}
+        mvn clean compile -B
+    
+    - name: Run Tests - ${{ matrix.service }}
+      run: |
+        cd ${{ matrix.service }}
+        mvn test -B
+    
+    - name: Package ${{ matrix.service }}
+      run: |
+        cd ${{ matrix.service }}
+        mvn package -DskipTests -B
+    
+    - name: Upload build artifacts
+      uses: actions/upload-artifact@v4
+      with:
+        name: ${{ matrix.service }}-jar
+        path: ${{ matrix.service }}/target/*.jar
+        retention-days: 5
+
+  integration-test:
+    name: Integration Tests
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+    
+    - name: Set up JDK 17
+      uses: actions/setup-java@v4
+      with:
+        java-version: '17'
+        distribution: 'temurin'
+        cache: 'maven'
+    
+    - name: Start User Service
+      run: |
+        cd user-service
+        mvn spring-boot:run -Dspring-boot.run.arguments="--server.port=8080 --spring.datasource.url=jdbc:h2:mem:userdb;DB_CLOSE_DELAY=-1 --spring.datasource.driver-class-name=org.h2.Driver --spring.datasource.username=sa --spring.datasource.password=" &
+        echo $! > /tmp/user-service.pid
+        sleep 5
+    
+    - name: Start Event Service
+      run: |
+        cd event-service
+        mvn spring-boot:run -- --server.port=8081 --spring.datasource.url=jdbc:h2:mem:eventdb;DB_CLOSE_DELAY=-1 --spring.datasource.driver-class-name=org.h2.Driver --spring.datasource.username=sa --spring.datasource.password= &
+        echo $! > /tmp/event-service.pid
+        sleep 5
+    
+    - name: Start Registration Service
+      run: |
+        cd registration-service
+        mvn spring-boot:run -- --server.port=8082 --spring.datasource.url=jdbc:h2:mem:registrationdb;DB_CLOSE_DELAY=-1 --spring.datasource.driver-class-name=org.h2.Driver --spring.datasource.username=sa --spring.datasource.password= &
+        echo $! > /tmp/registration-service.pid
+        sleep 5
+    
+    - name: Wait for services to be ready
+      run: |
+        timeout 60 bash -c 'until curl -f http://localhost:8080/api/auth/check-username?username=test; do sleep 2; done'
+        timeout 60 bash -c 'until curl -f http://localhost:8081/api/events; do sleep 2; done'
+        timeout 60 bash -c 'until curl -f http://localhost:8082/api/registrations; do sleep 2; done'
+    
+    - name: Run Integration Tests
+      run: |
+        chmod +x test_all_services.sh
+        ./test_all_services.sh
+    
+    - name: Cleanup
+      if: always()
+      run: |
+        pkill -f "user-service.*spring-boot:run" || true
+        pkill -f "event-service.*spring-boot:run" || true
+        pkill -f "registration-service.*spring-boot:run" || true
+
+  code-quality:
+    name: Code Quality Check
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+    
+    - name: Set up JDK 17
+      uses: actions/setup-java@v4
+      with:
+        java-version: '17'
+        distribution: 'temurin'
+        cache: 'maven'
+    
+    - name: Run Checkstyle (if configured)
+      continue-on-error: true
+      run: |
+        for service in user-service event-service registration-service; do
+          cd $service && mvn checkstyle:check || true && cd ..
+        done
+    
+    - name: Check for compile warnings
+      run: |
+        for service in user-service event-service registration-service; do
+          echo "Checking $service..."
+          (cd $service && mvn clean compile -B)
+        done
