@@ -127,5 +127,5 @@ jobs:
       run: |
         for service in user-service event-service registration-service; do
           echo "Checking $service..."
-          cd $service && mvn clean compile -B && cd ..
+          (cd $service && mvn clean compile -B)
         done
