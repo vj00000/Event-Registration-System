@@ -67,28 +67,29 @@ jobs:
     - name: Start User Service
       run: |
         cd user-service
-        mvn spring-boot:run -- --spring.datasource.url=jdbc:h2:mem:userdb;DB_CLOSE_DELAY=-1 --spring.datasource.driver-class-name=org.h2.Driver --spring.datasource.username=sa --spring.datasource.password= &
+        mvn spring-boot:run -Dspring-boot.run.arguments="--server.port=8080 --spring.datasource.url=jdbc:h2:mem:userdb;DB_CLOSE_DELAY=-1 --spring.datasource.driver-class-name=org.h2.Driver --spring.datasource.username=sa --spring.datasource.password=" &
         echo $! > /tmp/user-service.pid
-        sleep 30
+        sleep 5
     
     - name: Start Event Service
       run: |
         cd event-service
         mvn spring-boot:run -- --server.port=8081 --spring.datasource.url=jdbc:h2:mem:eventdb;DB_CLOSE_DELAY=-1 --spring.datasource.driver-class-name=org.h2.Driver --spring.datasource.username=sa --spring.datasource.password= &
         echo $! > /tmp/event-service.pid
-        sleep 20
+        sleep 5
     
     - name: Start Registration Service
       run: |
         cd registration-service
         mvn spring-boot:run -- --server.port=8082 --spring.datasource.url=jdbc:h2:mem:registrationdb;DB_CLOSE_DELAY=-1 --spring.datasource.driver-class-name=org.h2.Driver --spring.datasource.username=sa --spring.datasource.password= &
         echo $! > /tmp/registration-service.pid
-    
+        sleep 5
     
     - name: Wait for services to be ready
       run: |
         timeout 60 bash -c 'until curl -f http://localhost:8080/api/auth/check-username?username=test; do sleep 2; done'
         timeout 60 bash -c 'until curl -f http://localhost:8081/api/events; do sleep 2; done'
+        timeout 60 bash -c 'until curl -f http://localhost:8082/api/registrations; do sleep 2; done'
     
     - name: Run Integration Tests
       run: |
@@ -115,6 +116,7 @@ jobs:
       with:
         java-version: '17'
         distribution: 'temurin'
+        cache: 'maven'
     
     - name: Run Checkstyle (if configured)
       continue-on-error: true
@@ -127,5 +129,5 @@ jobs:
       run: |
         for service in user-service event-service registration-service; do
           echo "Checking $service..."
-          cd $service && mvn clean compile -B && cd ..
+          (cd $service && mvn clean compile -B)
         done

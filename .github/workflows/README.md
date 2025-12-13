@@ -16,7 +16,7 @@ Automated testing and quality checks for all microservices.
 - Uploads JAR artifacts
 
 #### 2. Integration Tests
-- Starts all services simultaneously
+- Starts services sequentially: user-service first, then event-service after 30s, then registration-service after another 20s
 - Runs `test_all_services.sh`
 - Validates end-to-end functionality
 
@@ -38,4 +38,4 @@ Add to main README:
 3. Enable:
    - ✅ Require status checks to pass before merging
    - ✅ Require branches to be up to date before merging
-   - Select: `build-and-test`, `integration-test`
+   - Select all matrix job status checks individually (e.g., `build-and-test (user-service)`, `build-and-test (event-service)`, etc.), as well as `integration-test`
