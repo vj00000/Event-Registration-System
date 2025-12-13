@@ -1,0 +1,291 @@
+{
+    "info": {
+        "_postman_id": "event-service-collection-id",
+        "name": "Event Service API",
+        "description": "Complete API collection for Event Service - handles event creation, management, and queries.\n\n**Service Port:** 8081\n**Base URL:** http://localhost:8081\n\n## Authentication\n- **Public:** GET requests (browse events)\n- **Protected:** POST, PUT, DELETE (requires JWT from User Service)\n\n## Features\n- Browse all events (public)\n- Create events (requires JWT)\n- Update/Delete events (requires ADMIN role)\n- Search and filter events\n- Get upcoming and available events",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+        {
+            "name": "Public Endpoints",
+            "description": "No authentication required - anyone can access",
+            "item": [
+                {
+                    "name": "Get All Events",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{eventServiceUrl}}/api/events",
+                            "host": [
+                                "{{eventServiceUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "events"
+                            ]
+                        },
+                        "description": "Get all active events (no authentication required)"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Get Event by ID",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{eventServiceUrl}}/api/events/{{eventId}}",
+                            "host": [
+                                "{{eventServiceUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "events",
+                                "{{eventId}}"
+                            ]
+                        },
+                        "description": "Get specific event details (no authentication required)"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Get Upcoming Events",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{eventServiceUrl}}/api/events/upcoming",
+                            "host": [
+                                "{{eventServiceUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "events",
+                                "upcoming"
+                            ]
+                        },
+                        "description": "Get all upcoming active events (no authentication required)"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Get Events with Available Capacity",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{eventServiceUrl}}/api/events/available",
+                            "host": [
+                                "{{eventServiceUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "events",
+                                "available"
+                            ]
+                        },
+                        "description": "Get events that still have registration capacity (no authentication required)"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Search Events",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{eventServiceUrl}}/api/events/search?q=workshop",
+                            "host": [
+                                "{{eventServiceUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "events",
+                                "search"
+                            ],
+                            "query": [
+                                {
+                                    "key": "q",
+                                    "value": "workshop",
+                                    "description": "Search term"
+                                }
+                            ]
+                        },
+                        "description": "Search events by name, description, or location (no authentication required)"
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "Protected Endpoints (JWT Required)",
+            "description": "Requires JWT token from User Service",
+            "item": [
+                {
+                    "name": "Create Event",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test(\"Status code is 200\", function () {",
+                                    "    pm.response.to.have.status(200);",
+                                    "});",
+                                    "",
+                                    "// Store created event ID",
+                                    "var jsonData = pm.response.json();",
+                                    "if (jsonData.id) {",
+                                    "    pm.environment.set('eventId', jsonData.id);",
+                                    "    console.log('✓ Event created with ID: ' + jsonData.id);",
+                                    "}"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "auth": {
+                            "type": "bearer",
+                            "bearer": [
+                                {
+                                    "key": "token",
+                                    "value": "{{jwtToken}}",
+                                    "type": "string"
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"Spring Boot Workshop\",\n    \"description\": \"Learn Spring Boot fundamentals and build microservices\",\n    \"eventDate\": \"2025-12-25T10:00:00\",\n    \"location\": \"Virtual\",\n    \"maxCapacity\": 100,\n    \"registrationFee\": 0\n}"
+                        },
+                        "url": {
+                            "raw": "{{eventServiceUrl}}/api/events",
+                            "host": [
+                                "{{eventServiceUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "events"
+                            ]
+                        },
+                        "description": "Create a new event (requires JWT token)"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Update Event",
+                    "request": {
+                        "auth": {
+                            "type": "bearer",
+                            "bearer": [
+                                {
+                                    "key": "token",
+                                    "value": "{{jwtToken}}",
+                                    "type": "string"
+                                }
+                            ]
+                        },
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"Advanced Spring Boot Workshop\",\n    \"description\": \"Deep dive into Spring Boot microservices\",\n    \"eventDate\": \"2025-12-25T10:00:00\",\n    \"location\": \"Virtual\",\n    \"maxCapacity\": 150,\n    \"registrationFee\": 25\n}"
+                        },
+                        "url": {
+                            "raw": "{{eventServiceUrl}}/api/events/{{eventId}}",
+                            "host": [
+                                "{{eventServiceUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "events",
+                                "{{eventId}}"
+                            ]
+                        },
+                        "description": "Update an existing event (requires ADMIN role)"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Delete Event",
+                    "request": {
+                        "auth": {
+                            "type": "bearer",
+                            "bearer": [
+                                {
+                                    "key": "token",
+                                    "value": "{{jwtToken}}",
+                                    "type": "string"
+                                }
+                            ]
+                        },
+                        "method": "DELETE",
+                        "header": [],
+                        "url": {
+                            "raw": "{{eventServiceUrl}}/api/events/{{eventId}}",
+                            "host": [
+                                "{{eventServiceUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "events",
+                                "{{eventId}}"
+                            ]
+                        },
+                        "description": "Soft delete an event (requires ADMIN role)"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Get My Events",
+                    "request": {
+                        "auth": {
+                            "type": "bearer",
+                            "bearer": [
+                                {
+                                    "key": "token",
+                                    "value": "{{jwtToken}}",
+                                    "type": "string"
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{eventServiceUrl}}/api/events/my-events",
+                            "host": [
+                                "{{eventServiceUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "events",
+                                "my-events"
+                            ]
+                        },
+                        "description": "Get all events created by current user (requires JWT token)"
+                    },
+                    "response": []
+                }
+            ]
+        }
+    ],
+    "variable": [
+        {
+            "key": "baseUrl",
+            "value": "http://localhost:8081"
+        }
+    ]
+}
