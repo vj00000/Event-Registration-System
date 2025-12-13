@@ -69,21 +69,21 @@ jobs:
         cd user-service
         mvn spring-boot:run &
         echo $! > /tmp/user-service.pid
-        sleep 30
+    
     
     - name: Start Event Service
       run: |
         cd event-service
         mvn spring-boot:run -Dspring-boot.run.arguments="--server.port=8081" &
         echo $! > /tmp/event-service.pid
-        sleep 20
+    
     
     - name: Start Registration Service
       run: |
         cd registration-service
         mvn spring-boot:run -Dspring-boot.run.arguments="--server.port=8082" &
         echo $! > /tmp/registration-service.pid
-        sleep 20
+    
     
     - name: Wait for services to be ready
       run: |
