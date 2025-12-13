@@ -38,4 +38,4 @@ Add to main README:
 3. Enable:
    - ✅ Require status checks to pass before merging
    - ✅ Require branches to be up to date before merging
-   - Select: `build-and-test`, `integration-test`
+   - Select all matrix job status checks individually (e.g., `build-and-test (user-service)`, `build-and-test (event-service)`, etc.), as well as `integration-test`
