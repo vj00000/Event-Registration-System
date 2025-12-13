@@ -16,7 +16,7 @@ Automated testing and quality checks for all microservices.
 - Uploads JAR artifacts
 
 #### 2. Integration Tests
-- Starts all services simultaneously
+- Starts services sequentially: user-service first, then event-service after 30s, then registration-service after another 20s
 - Runs `test_all_services.sh`
 - Validates end-to-end functionality
 
