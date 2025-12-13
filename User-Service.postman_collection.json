@@ -1,0 +1,384 @@
+{
+    "info": {
+        "_postman_id": "user-service-collection-id",
+        "name": "User Service API",
+        "description": "Complete API collection for User Service - handles authentication, user management, and JWT token generation.\n\n**Service Port:** 8080 (or 9090 for testing)\n**Base URL:** http://localhost:8080\n\n## Features\n- User registration and login\n- JWT token generation\n- User management (Admin only)\n- Role management (Admin/User)\n- Username/Email validation",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+        {
+            "name": "Authentication",
+            "description": "Public endpoints for user authentication - no JWT required",
+            "item": [
+                {
+                    "name": "Login",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "// Test response status",
+                                    "pm.test(\"Status code is 200\", function () {",
+                                    "    pm.response.to.have.status(200);",
+                                    "});",
+                                    "",
+                                    "// Store JWT token automatically",
+                                    "pm.test(\"Store JWT token\", function () {",
+                                    "    var jsonData = pm.response.json();",
+                                    "    if (jsonData.token) {",
+                                    "        pm.environment.set('jwtToken', jsonData.token);",
+                                    "        console.log('✓ JWT Token stored successfully');",
+                                    "    }",
+                                    "});"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"username\": \"testuser\",\n    \"password\": \"password123\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{userServiceUrl}}/api/auth/login",
+                            "host": [
+                                "{{userServiceUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "auth",
+                                "login"
+                            ]
+                        },
+                        "description": "Login with username and password to get JWT token"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Admin Login",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "// Test response status",
+                                    "pm.test(\"Status code is 200\", function () {",
+                                    "    pm.response.to.have.status(200);",
+                                    "});",
+                                    "",
+                                    "// Store JWT token automatically",
+                                    "pm.test(\"Store Admin JWT token\", function () {",
+                                    "    var jsonData = pm.response.json();",
+                                    "    if (jsonData.token) {",
+                                    "        pm.environment.set('jwtToken', jsonData.token);",
+                                    "        console.log('✓ Admin JWT Token stored successfully');",
+                                    "    }",
+                                    "});",
+                                    "",
+                                    "// Verify admin role",
+                                    "pm.test(\"Has ROLE_ADMIN\", function () {",
+                                    "    var jsonData = pm.response.json();",
+                                    "    pm.expect(jsonData.roles).to.include('ROLE_ADMIN');",
+                                    "});"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"username\": \"admin\",\n    \"password\": \"admin123\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{userServiceUrl}}/api/auth/login",
+                            "host": [
+                                "{{userServiceUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "auth",
+                                "login"
+                            ]
+                        },
+                        "description": "Login with auto-created admin user (admin/admin123) to get JWT token with ROLE_ADMIN"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Register New User",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test(\"Status code is 200\", function () {",
+                                    "    pm.response.to.have.status(200);",
+                                    "});",
+                                    "",
+                                    "// Store JWT token from registration",
+                                    "var jsonData = pm.response.json();",
+                                    "if (jsonData.token) {",
+                                    "    pm.environment.set('jwtToken', jsonData.token);",
+                                    "    console.log('✓ User registered and token stored');",
+                                    "}"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"username\": \"johndoe\",\n    \"password\": \"SecurePass123\",\n    \"email\": \"john.doe@example.com\",\n    \"firstName\": \"John\",\n    \"lastName\": \"Doe\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{userServiceUrl}}/api/auth/register",
+                            "host": [
+                                "{{userServiceUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "auth",
+                                "register"
+                            ]
+                        },
+                        "description": "Register a new user and get JWT token"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Check Username Availability",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{userServiceUrl}}/api/auth/check-username?username=testuser",
+                            "host": [
+                                "{{userServiceUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "auth",
+                                "check-username"
+                            ],
+                            "query": [
+                                {
+                                    "key": "username",
+                                    "value": "testuser",
+                                    "description": "Username to check"
+                                }
+                            ]
+                        },
+                        "description": "Check if a username already exists (returns true/false)"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Check Email Availability",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{userServiceUrl}}/api/auth/check-email?email=test@example.com",
+                            "host": [
+                                "{{userServiceUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "auth",
+                                "check-email"
+                            ],
+                            "query": [
+                                {
+                                    "key": "email",
+                                    "value": "test@example.com",
+                                    "description": "Email to check"
+                                }
+                            ]
+                        },
+                        "description": "Check if an email already exists (returns true/false)"
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "User Management (Admin)",
+            "description": "Admin-only endpoints - requires JWT with ROLE_ADMIN",
+            "item": [
+                {
+                    "name": "Get All Users",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test(\"Status code is 200\", function () {",
+                                    "    pm.response.to.have.status(200);",
+                                    "});",
+                                    "",
+                                    "pm.test(\"No passwords in response\", function () {",
+                                    "    var responseText = pm.response.text();",
+                                    "    pm.expect(responseText).to.not.include('password');",
+                                    "});"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "auth": {
+                            "type": "bearer",
+                            "bearer": [
+                                {
+                                    "key": "token",
+                                    "value": "{{jwtToken}}",
+                                    "type": "string"
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{userServiceUrl}}/api/auth/users",
+                            "host": [
+                                "{{userServiceUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "auth",
+                                "users"
+                            ]
+                        },
+                        "description": "Get list of all users (Admin only)"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Get User by ID",
+                    "request": {
+                        "auth": {
+                            "type": "bearer",
+                            "bearer": [
+                                {
+                                    "key": "token",
+                                    "value": "{{jwtToken}}",
+                                    "type": "string"
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{userServiceUrl}}/api/auth/users/{{targetUserId}}",
+                            "host": [
+                                "{{userServiceUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "auth",
+                                "users",
+                                "{{targetUserId}}"
+                            ]
+                        },
+                        "description": "Get specific user details by ID (Admin only)"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Promote User to Admin",
+                    "request": {
+                        "auth": {
+                            "type": "bearer",
+                            "bearer": [
+                                {
+                                    "key": "token",
+                                    "value": "{{jwtToken}}",
+                                    "type": "string"
+                                }
+                            ]
+                        },
+                        "method": "PUT",
+                        "header": [],
+                        "url": {
+                            "raw": "{{userServiceUrl}}/api/auth/users/{{targetUserId}}/promote",
+                            "host": [
+                                "{{userServiceUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "auth",
+                                "users",
+                                "{{targetUserId}}",
+                                "promote"
+                            ]
+                        },
+                        "description": "Promote user to admin role (Admin only)"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Demote User from Admin",
+                    "request": {
+                        "auth": {
+                            "type": "bearer",
+                            "bearer": [
+                                {
+                                    "key": "token",
+                                    "value": "{{jwtToken}}",
+                                    "type": "string"
+                                }
+                            ]
+                        },
+                        "method": "PUT",
+                        "header": [],
+                        "url": {
+                            "raw": "{{userServiceUrl}}/api/auth/users/{{targetUserId}}/demote",
+                            "host": [
+                                "{{userServiceUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "auth",
+                                "users",
+                                "{{targetUserId}}",
+                                "demote"
+                            ]
+                        },
+                        "description": "Remove admin role from user (Admin only)"
+                    },
+                    "response": []
+                }
+            ]
+        }
+    ],
+    "variable": [
+        {
+            "key": "baseUrl",
+            "value": "http://localhost:8080"
+        }
+    ]
+}

@@ -1,337 +1,217 @@
-# 🎪 Event Registration System
+# Event Registration System
 
-A comprehensive **Spring Boot** application for managing events and registrations with full CRUD operations, **JWT authentication**, and **role-based authorization**, built with modern Java technologies.
+A **Spring Boot microservices** architecture for managing events and registrations with JWT authentication and role-based authorization.
 
-## 🚀 Features
+## 🏗️ Architecture
 
-### ✨ **Core Functionality**
-- **Event Management**: Create, update, delete, and view events
-- **User Registration**: Register users for events with capacity management
-- **JWT Authentication**: Secure token-based authentication system
-- **Role-based Authorization**: Admin and User roles with method-level security
-- **User Management**: Admin-only user listing with secure data filtering
-- **Soft Deletes**: Events are marked inactive instead of hard deletion
-- **Pagination Support**: Efficient handling of large datasets
-- **Data Validation**: Comprehensive input validation and business rules
+```
+┌─────────────────┐      ┌─────────────────┐      ┌──────────────────────┐
+│  User Service   │      │  Event Service  │      │ Registration Service │
+│    Port 8080    │      │    Port 8081    │      │      Port 8082       │
+└─────────────────┘      └─────────────────┘      └──────────────────────┘
+```
 
-### 🛠️ **Technical Features**
-- **RESTful API**: 15+ endpoints across 3 controllers
-- **JWT Security**: Token generation, validation, and role-based access control
-- **Spring Security**: Complete authentication and authorization framework
-- **Database Integration**: H2 in-memory database for development
-- **JSON Optimization**: Fixed circular references with `@JsonIdentityInfo`
-- **Sample Data**: Automatic data loading via `CommandLineRunner`
-- **Clean Architecture**: Layered design (Controllers → Services → Repositories)
-- **Password Security**: BCrypt encryption for user passwords
+### Services
 
-## 📋 **API Endpoints**
+| Service | Port | Description | Documentation |
+|---------|------|-------------|---------------|
+| **user-service** | 8080 | Authentication, user management, JWT token generation | [README](user-service/README.md) |
+| **event-service** | 8081 | Event creation, management, and queries | [README](event-service/README.md) |
+| **registration-service** | 8082 | Event registrations and capacity management | [README](registration-service/README.md) |
 
-### 🔐 Auth Controller (`/api/auth`)
-| Method | Endpoint | Description | Auth Required |
-|--------|----------|-------------|---------------|
-| POST | `/login` | User login, returns JWT token | ❌ No |
-| POST | `/register` | User registration, returns JWT token | ❌ No |
-| GET | `/users` | Get all users (Admin only) | ✅ JWT + ADMIN |
-| GET | `/users/{userId}` | Get user by ID (Admin only) | ✅ JWT + ADMIN |
-| PUT | `/users/{userId}/promote` | Promote user to admin role | ✅ JWT + ADMIN |
-| PUT | `/users/{userId}/demote` | Remove admin role from user | ✅ JWT + ADMIN |
-| GET | `/check-username?username={username}` | Check if username exists | ❌ No |
-| GET | `/check-email?email={email}` | Check if email exists | ❌ No |
-
-### 🎪 Event Controller (`/api/events`)
-| Method | Endpoint | Description | Auth Required |
-|--------|----------|-------------|---------------|
-| GET | `/` | Get all active events | ✅ JWT Token |
-| GET | `/?page=0&size=5&sort=name` | Get events with pagination | ✅ JWT Token |
-| GET | `/{eventId}` | Get specific event by ID | ✅ JWT Token |
-| POST | `/` | Create new event | ✅ JWT Token (USER/ADMIN) |
-| PUT | `/{eventId}` | Update existing event | ✅ JWT Token (ADMIN only) |
-| DELETE | `/{eventId}` | Soft delete event | ✅ JWT Token (ADMIN only) |
-| GET | `/my-events` | Get events created by current user | ✅ JWT Token |
-
-### 📝 Event Registration Controller (`/api/registrations`)
-| Method | Endpoint | Description | Auth Required |
-|--------|----------|-------------|---------------|
-| POST | `/events/{eventId}` | Register for event | ✅ JWT Token |
-| GET | `/my-registrations` | Get current user's registrations | ✅ JWT Token |
-| GET | `/events/{eventId}` | Get all registrations for event | ✅ JWT Token |
-| DELETE | `/{registrationId}` | Cancel registration | ✅ JWT Token |
-
-## 🏗️ **Technology Stack**
-
-- **Java 17**
-- **Spring Boot 3.1.5**
-- **Spring Web** - RESTful API development
-- **Spring Security** - Authentication and authorization
-- **Spring Data JPA** - Data persistence layer
-- **JWT (JJWT)** - JSON Web Token implementation
-- **H2 Database** - In-memory database for development
-- **PostgreSQL** - Production database support
-- **Maven** - Dependency management and build automation
-- **Jackson** - JSON serialization/deserialization
-- **Hibernate** - ORM framework
-- **Bean Validation** - Input validation
-- **BCrypt** - Password hashing and security
-
-## 🚀 **Getting Started**
+## 🚀 Quick Start
 
 ### Prerequisites
 - Java 17 or higher
 - Maven 3.6 or higher
 
-### Installation & Running
+### Run All Services
 
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/yourusername/event-registration-system.git
-   cd event-registration-system
-   ```
-
-2. **Run the application**
-   ```bash
-   mvn spring-boot:run -Dspring-boot.run.arguments="--spring.profiles.active=dev" -DskipTests=true
-   ```
-
-3. **Verify it's running**
-   ```bash
-   curl http://localhost:8080/api/events
-   # Should return: {"error": "Full authentication is required"}
-   ```
-
-4. **Test Authentication**
-   ```bash
-   # Login as admin
-   curl -X POST http://localhost:8080/api/auth/login \
-     -H "Content-Type: application/json" \
-     -d '{"username": "admin", "password": "admin123"}'
-   ```
-
-The application will start on `http://localhost:8080`
-
-### 👥 **Pre-loaded Users**
-| Username | Password | Roles | Access Level |
-|----------|----------|-------|--------------|
-| `admin` | `admin123` | ADMIN, USER | Full access |
-| `john_doe` | `password123` | USER | Limited access |
-
-## 🧪 **Testing with Postman**
-
-### Import Collection
-1. Import `Event-Registration-System.postman_collection.json`
-2. Import `Event-Registration-System.postman_environment.json`
-3. Select "Event Registration System - Local" environment
-4. Follow the testing guide in `POSTMAN_API_GUIDE.md`
-
-### Authentication Workflow
-1. **Login first** to get JWT token (automatically stored in Postman)
-2. **Use any protected endpoint** (token included automatically)
-3. **Test different roles** (admin vs user access)
-
-### Sample API Calls
 ```bash
-# 1. Login to get JWT token
-curl -X POST http://localhost:8080/api/auth/login \
+# Terminal 1 - User Service
+cd user-service
+mvn spring-boot:run
+
+# Terminal 2 - Event Service
+cd event-service
+mvn spring-boot:run -Dspring-boot.run.arguments="--server.port=8081"
+
+# Terminal 3 - Registration Service
+cd registration-service
+mvn spring-boot:run -Dspring-boot.run.arguments="--server.port=8082"
+```
+
+Or use the automated test script:
+```bash
+bash test_all_services.sh
+```
+
+> [!NOTE]
+> On first startup, the user-service automatically creates an admin user (admin/admin123) for immediate use.
+
+
+### Verify Services Are Running
+
+```bash
+# User Service
+curl http://localhost:8080/api/auth/check-username?username=test
+
+# Event Service
+curl http://localhost:8081/api/events
+
+# Registration Service (requires JWT)
+curl http://localhost:8082/api/registrations/my-registrations
+```
+
+## 🔐 Authentication Flow
+
+```mermaid
+sequenceDiagram
+    participant Client
+    participant UserService
+    participant EventService
+    participant RegService
+    
+    Client->>UserService: POST /api/auth/login
+    UserService-->>Client: JWT Token
+    
+    Client->>EventService: POST /api/events + JWT
+    EventService->>EventService: Validate JWT
+    EventService-->>Client: Event Created
+    
+    Client->>RegService: POST /api/registrations/events/1 + JWT
+    RegService->>RegService: Validate JWT
+    RegService-->>Client: Registration Success
+```
+
+## 📝 Quick Test
+
+```bash
+# 1. Login to get JWT token (using auto-created admin user)
+TOKEN=$(curl -s -X POST http://localhost:8080/api/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"username": "admin", "password": "admin123"}'
+  -d '{"username": "admin", "password": "admin123"}' \
+  | grep -o '"token":"[^"]*' | cut -d'"' -f4)
 
-# 2. Use the token for authenticated requests
-TOKEN="your_jwt_token_here"
-
-# Get all events (requires authentication)
-curl -H "Authorization: Bearer $TOKEN" http://localhost:8080/api/events
-
-# Create new event (requires authentication)
-curl -X POST http://localhost:8080/api/events \
+# 2. Create an event
+curl -X POST http://localhost:8081/api/events \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer $TOKEN" \
   -d '{
     "name": "Workshop",
     "description": "Learning session",
     "eventDate": "2025-12-25T14:00:00",
-    "location": "Room A",
-    "maxCapacity": 30,
-    "registrationFee": 50.00
+    "location": "Virtual",
+    "maxCapacity": 100,
+    "registrationFee": 0
   }'
 
-# Register for event (requires authentication)
-curl -X POST http://localhost:8080/api/registrations/events/1 \
+# 3. Register for the event
+curl -X POST http://localhost:8082/api/registrations/events/1 \
   -H "Authorization: Bearer $TOKEN"
 ```
 
-## 📊 **Database Schema**
+## 🧪 Testing
 
-### Tables
-- **`users`** - User information and credentials
-- **`authorities`** - User roles (ROLE_USER, ROLE_ADMIN)
-- **`events`** - Event details and metadata
-- **`event_registrations`** - User registrations for events
+### Postman Collections
 
-### Sample Data
-The application automatically loads sample data including:
-- **Users**: admin (ADMIN+USER), john_doe (USER) with encrypted passwords
-- **Events**: Spring Boot Workshop, Java Conference, React Meetup
-- **Registrations**: Pre-existing registrations for testing
-- **Authorities**: Role-based permissions for each user
+Import these collections into Postman:
+- `User-Service.postman_collection.json` - User authentication and management
+- `Event-Service.postman_collection.json` - Event operations
+- `Registration-Service.postman_collection.json` - Registration operations
+- `Event-Registration-System.postman_environment.json` - Environment variables
 
-## 🔧 **Configuration**
+See [POSTMAN_README.md](POSTMAN_README.md) for detailed testing instructions.
 
-### Profiles
-- **`dev`**: Uses H2 in-memory database
-- **`default`**: Configured for PostgreSQL (for production)
+### Automated Testing
 
-### Key Configuration Files
-- `application.yml` - Main configuration with JWT settings
-- `application-dev.yml` - Development profile settings
-- `DataLoader.java` - Sample data initialization with password encoding
-- `SecurityConfig.java` - Spring Security configuration
-- `JwtUtil.java` - JWT token management
-
-## 📁 **Project Structure**
-
-```
-src/main/java/com/example/eventregistration/
-├── controller/          # REST API endpoints
-│   ├── AuthController.java      # Authentication & user management
-│   ├── EventController.java     # Event CRUD operations
-│   └── EventRegistrationController.java  # Registration management
-├── service/            # Business logic layer
-│   ├── AuthService.java         # Authentication logic
-│   ├── UserDetailsServiceImpl.java  # Spring Security user service
-│   ├── EventService.java        # Event business logic
-│   └── EventRegistrationService.java  # Registration business logic
-├── repository/         # Data access layer
-│   ├── UserRepository.java
-│   ├── EventRepository.java
-│   ├── EventRegistrationRepository.java
-│   └── AuthorityRepository.java
-├── entity/             # JPA entities
-│   ├── User.java               # User entity with UserDetails
-│   ├── Event.java              # Event entity
-│   ├── EventRegistration.java  # Registration entity
-│   ├── Authority.java          # User authorities
-│   └── Role.java (enum)        # Role definitions
-├── security/           # Security components
-│   ├── JwtUtil.java            # JWT token utilities
-│   └── JwtAuthenticationFilter.java  # JWT security filter
-├── config/             # Configuration classes
-│   ├── SecurityConfig.java     # Spring Security configuration
-│   └── DataLoader.java         # Data initialization
-├── dto/                # Data Transfer Objects
-│   ├── LoginRequest.java
-│   ├── JwtResponse.java
-│   └── UserRegistrationDto.java
-└── EventRegistrationSystemApplication.java
+```bash
+# Run comprehensive test suite
+bash test_all_services.sh
 ```
 
-## 🎯 **Key Features Explained**
+## 🛠️ Technology Stack
 
-### 🔐 JWT Authentication System
-- **Token Generation**: Secure JWT tokens with user roles embedded
-- **Token Validation**: Automatic validation on each request
-- **Role-based Authorization**: Method-level security with `@PreAuthorize`
-- **Password Security**: BCrypt encryption for all user passwords
-- **Stateless Sessions**: No server-side session storage
+- **Java 17**
+- **Spring Boot 3.1.5**
+  - Spring Web
+  - Spring Security
+  - Spring Data JPA
+- **JWT (JJWT 0.11.5)** - Token-based authentication
+- **H2 Database** - In-memory database
+- **PostgreSQL** - Production database support
+- **Maven** - Build automation
 
-### 🛡️ Security Architecture
-- **Spring Security Integration**: Complete authentication framework
-- **Custom JWT Filter**: Processes tokens and sets authentication context
-- **Authority Management**: Role-based access control (ADMIN/USER)
-- **CORS Configuration**: Cross-origin request support
-- **Method Security**: Endpoint-level authorization controls
+## 📚 Documentation
 
-### 📊 JSON Serialization Fix
-- **Problem**: Circular references between entities causing infinite loops
-- **Solution**: `@JsonIdentityInfo` annotations for clean, efficient JSON responses
+- **Main README** - This file (overview)
+- **Service READMEs** - Detailed service-specific documentation
+  - [user-service/README.md](user-service/README.md)
+  - [event-service/README.md](event-service/README.md)
+  - [registration-service/README.md](registration-service/README.md)
+- **Postman Guide** - [POSTMAN_README.md](POSTMAN_README.md)
+- **Implementation Details** - [walkthrough.md](.gemini/antigravity/brain/9b669e70-f051-4976-887a-a336d285c28e/walkthrough.md)
 
-### 👥 Role Management
-- **Enum-based Roles**: `ROLE_USER`, `ROLE_ADMIN` for type safety
-- **Authority Entity**: Links users to their roles with proper relationships
-- **Admin Privileges**: Full system access including user management
-- **User Restrictions**: Limited access to own data and public endpoints
+## � Security
 
-### 💼 Business Logic
-- **Capacity Management**: Prevents over-registration for events
-- **Duplicate Prevention**: Users can only register once per event
-- **Soft Deletes**: Events marked inactive instead of deletion
-- **User Data Security**: Passwords filtered from API responses
+All services use JWT token authentication:
+- **user-service** generates JWT tokens
+- **event-service** and **registration-service** validate tokens
+- All services share the same JWT secret key for validation
+- Tokens expire after 24 hours
 
-### 🧪 Testing
-- **Unit Tests**: Comprehensive service layer testing with JUnit 5 and Mockito
-- **Integration Tests**: Full Spring context testing with real database
-- **Security Tests**: JWT authentication and authorization testing
-- **Test Coverage**: 8+ unit tests covering core authentication and user management
-- **Error Scenarios**: Comprehensive negative test cases and exception handling
+## � API Overview
 
-## 🔄 **API Response Examples**
+### User Service (Port 8080)
+- Authentication (login, register)
+- User management (admin operations)
+- JWT token generation
 
-### JWT Login Response
+### Event Service (Port 8081)
+- **Public:** GET endpoints (browse events)
+- **Protected:** POST, PUT, DELETE (requires JWT)
+
+### Registration Service (Port 8082)
+- **All endpoints require JWT**
+- Register/cancel registrations
+- View registration history
+
+## � Service Health Check
+
+```bash
+# Check all services
+lsof -ti:8080 && echo "✓ User Service running"
+lsof -ti:8081 && echo "✓ Event Service running"
+lsof -ti:8082 && echo "✓ Registration Service running"
+```
+
+## 🔑 Default Admin User
+
+> [!WARNING]
+> **Change Default Password in Production!**
+
+The system automatically creates a default admin user on first startup:
+
 ```json
 {
-  "token": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbiIsInJvbGVzIjpbIlJPTEVfQURNSU4iLCJST0xFX1VTRVIiXSwiaWF0IjoxNjk0NDc2ODAwLCJleHAiOjE2OTQ1NjMyMDB9...",
-  "type": "Bearer",
   "username": "admin",
-  "roles": ["ROLE_ADMIN", "ROLE_USER"],
-  "expirationTime": 1694563200000
+  "password": "admin123",
+  "email": "admin@eventregistration.com",
+  "roles": ["ROLE_USER", "ROLE_ADMIN"]
 }
 ```
 
-### User Response (Admin only)
-```json
-{
-  "id": 1,
-  "username": "admin",
-  "email": "admin@example.com",
-  "firstName": "Admin",
-  "lastName": "User",
-  "roles": ["ROLE_ADMIN", "ROLE_USER"],
-  "enabled": true,
-  "createdAt": "2025-09-11T01:46:12.044972"
-}
-```
+Use these credentials to login and create/manage other users. Change the password immediately in production environments.
 
-### Event Response
-```json
-{
-  "@id": 1,
-  "id": 1,
-  "name": "Spring Boot Workshop",
-  "description": "Learn Spring Boot fundamentals",
-  "eventDate": "2025-12-15T10:00:00",
-  "location": "Tech Center, Room 101",
-  "maxCapacity": 50,
-  "currentRegistrations": 1,
-  "registrationFee": 25.00,
-  "isActive": true,
-  "createdBy": 1
-}
-```
 
-### Registration Response
-```json
-{
-  "@id": 2,
-  "id": 2,
-  "event": 2,
-  "user": 1,
-  "registrationDate": "2025-09-11T00:22:35.386",
-  "status": "CONFIRMED",
-  "paymentStatus": "PENDING"
-}
-```
-
-## 🤝 **Contributing**
+## 🤝 Contributing
 
 1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
+2. Create a feature branch
+3. Commit your changes
+4. Push to the branch
+5. Create a Pull Request
 
-## 👨‍💻 **Author**
+## � License
 
-- GitHub: [@vj00000](https://github.com/vj00000)
-- Email: vijay44malviya55@gmail.com
-
----
-
-**Happy Coding! 🎉**
+This project is licensed under the MIT License.
