@@ -98,9 +98,9 @@ jobs:
     - name: Cleanup
       if: always()
       run: |
-        [ -f /tmp/user-service.pid ] && kill $(cat /tmp/user-service.pid) || true
-        [ -f /tmp/event-service.pid ] && kill $(cat /tmp/event-service.pid) || true
-        [ -f /tmp/registration-service.pid ] && kill $(cat /tmp/registration-service.pid) || true
+        pkill -f "user-service.*spring-boot:run" || true
+        pkill -f "event-service.*spring-boot:run" || true
+        pkill -f "registration-service.*spring-boot:run" || true
 
   code-quality:
     name: Code Quality Check
